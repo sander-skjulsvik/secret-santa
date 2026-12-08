@@ -1,3 +1,5 @@
+{{define "scripts"}}<script src="/static/autosave.js" defer></script>{{end}}
+
 {{define "content"}}
 <p><a href="/admin">← All draws</a></p>
 <h1>{{.Draw.Title}}</h1>
@@ -36,11 +38,11 @@
     <tbody>
     {{$draw := .Draw}}
     {{range .Participants}}
-    <tr>
+    <tr id="p{{.ID}}">
       <td>{{.Name}}</td>
       <td>
         {{if $draw.Drawn}}{{or .PartnerName "–"}}{{else}}
-        <form method="post" action="/admin/draws/{{$draw.ID}}/participants/{{.ID}}/partner" class="inline">
+        <form method="post" action="/admin/draws/{{$draw.ID}}/participants/{{.ID}}/partner" class="inline partner">
           <select name="partner" aria-label="Partner of {{.Name}}">
             <option value="0">None</option>
             {{$p := .}}
