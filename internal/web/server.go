@@ -19,7 +19,7 @@ import (
 	"github.com/sander-skjulsvik/secret-santa/internal/store"
 )
 
-//go:embed templates/*.html static/style.css
+//go:embed templates/*.html static/style.css static/autosave.js
 var assets embed.FS
 
 const maxFormBytes = 64 << 10
@@ -76,6 +76,7 @@ func (s *Server) routes() []route {
 	return []route{
 		{pattern: "GET /healthz", access: accessPublic, handler: s.healthz},
 		{pattern: "GET /static/style.css", access: accessPublic, handler: staticFile("static/style.css", "text/css; charset=utf-8")},
+		{pattern: "GET /static/autosave.js", access: accessPublic, handler: staticFile("static/autosave.js", "text/javascript; charset=utf-8")},
 		{pattern: "GET /{$}", access: accessPublic, handler: s.home},
 
 		{pattern: "GET /p/{token}", access: accessLink, handler: s.participantPage},
@@ -171,7 +172,9 @@ func (s *Server) isAdmin(r *http.Request) bool {
 func securityHeaders(next http.Handler) http.Handler {
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		h := w.Header()
-		h.Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
+		// Scripts only from the app's own files, never inline, so injected
+		// markup can't run code.
+		h.Set("Content-Security-Policy", "default-src 'none'; style-src 'self'; script-src 'self'; form-action 'self'; base-uri 'none'; frame-ancestors 'none'")
 		h.Set("X-Content-Type-Options", "nosniff")
 		h.Set("X-Frame-Options", "DENY")
 		// Links carry a secret, so they must never leak to another site.

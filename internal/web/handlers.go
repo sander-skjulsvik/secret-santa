@@ -275,7 +275,12 @@ func (s *Server) adminSetPartner(w http.ResponseWriter, r *http.Request) {
 		s.renderAdminDraw(w, r, http.StatusBadRequest, id, "Pick a partner from the list.", "")
 		return
 	}
-	s.afterChange(w, r, id, s.store.SetPartner(id, pid, partner), "")
+	if err := s.store.SetPartner(id, pid, partner); err != nil {
+		s.afterChange(w, r, id, err, "")
+		return
+	}
+	// Back to the same row, so saving doesn't jump to the top of a long list.
+	http.Redirect(w, r, fmt.Sprintf("/admin/draws/%d#p%d", id, pid), http.StatusSeeOther)
 }
 
 type link struct {

@@ -406,3 +406,61 @@ func TestHeadersAndHealth(t *testing.T) {
 		t.Errorf("healthz: %d", r.status)
 	}
 }
+
+// Picking a partner for one person sets it for both, and saving goes back to
+// the same row.
+func TestPartnerIsSetForBothAndSavesInPlace(t *testing.T) {
+	e := newEnv(t)
+	drawPath, _ := e.setUp() // Alice and Bob are a couple
+	people, _ := e.store.Participants(1)
+	id := map[string]int64{}
+	for _, p := range people {
+		id[p.Name] = p.ID
+	}
+	selected := func(page, name string) string {
+		t.Helper()
+		row := regexp.MustCompile(`(?s)<tr id="p\d+">\s*<td>` + name + `</td>.*?</tr>`).FindString(page)
+		m := regexp.MustCompile(`<option value="\d+" selected>(\w+)</option>`).FindStringSubmatch(row)
+		if m == nil {
+			return "None"
+		}
+		return m[1]
+	}
+
+	page := e.admin("GET", drawPath, nil).body
+	if a, b := selected(page, "Alice"), selected(page, "Bob"); a != "Bob" || b != "Alice" {
+		t.Fatalf("after setting Alice's partner: Alice has %s, Bob has %s", a, b)
+	}
+
+	// Carol picks Bob: Bob's row follows, and Alice is left single.
+	r := e.admin("POST", drawPath+"/participants/"+itoa(id["Carol"])+"/partner", url.Values{"partner": {itoa(id["Bob"])}})
+	if want := drawPath + "#p" + itoa(id["Carol"]); r.status != http.StatusSeeOther || r.location != want {
+		t.Fatalf("got %d to %q, want a redirect to %q", r.status, r.location, want)
+	}
+	page = e.admin("GET", drawPath, nil).body
+	for name, want := range map[string]string{"Alice": "None", "Bob": "Carol", "Carol": "Bob", "Dave": "None"} {
+		if got := selected(page, name); got != want {
+			t.Errorf("%s's partner shows as %s, want %s", name, got, want)
+		}
+	}
+}
+
+func TestScriptsOnlyFromTheSite(t *testing.T) {
+	e := newEnv(t)
+	drawPath, links := e.setUp()
+	if body := e.admin("GET", drawPath, nil).body; !strings.Contains(body, `<script src="/static/autosave.js" defer></script>`) {
+		t.Error("the draw page doesn't load autosave.js")
+	}
+	if body := e.do("GET", links["Alice"], "", nil).body; strings.Contains(body, "<script") {
+		t.Error("a participant page loads a script")
+	}
+	if r := e.do("GET", "/static/autosave.js", "", nil); r.status != http.StatusOK || !strings.Contains(r.body, "requestSubmit") {
+		t.Errorf("autosave.js: %d", r.status)
+	}
+	req := httptest.NewRequest("GET", "/", nil)
+	rec := httptest.NewRecorder()
+	e.srv.ServeHTTP(rec, req)
+	if csp := rec.Header().Get("Content-Security-Policy"); !strings.Contains(csp, "script-src 'self';") || strings.Contains(csp, "unsafe") {
+		t.Errorf("CSP %q", csp)
+	}
+}

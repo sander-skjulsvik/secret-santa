@@ -8,7 +8,7 @@ A small Secret Santa site. The organiser adds people and couples, draws names, a
 - **Safe in link previews:** a participant's page shows their pick only after they press a button, so a chat app's link preview can't give it away.
 - **Undo:** the organiser can undo a draw to change the group (someone drops out) and draw again. Links keep working.
 
-Pure Go, server-rendered HTML, plain CSS, no JavaScript. Data is kept in one SQLite file.
+Pure Go, server-rendered HTML, plain CSS. The only JavaScript is an optional convenience on the admin page (partners save as soon as they're picked); everything works without it. Data is kept in one SQLite file.
 
 ## Try it
 

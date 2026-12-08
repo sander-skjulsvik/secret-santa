@@ -26,7 +26,7 @@ This also applies to code comments, test data, examples, logs pasted into issues
 
 ## What this is
 
-A small Secret Santa site. The organiser adds people and couples, draws names, and sends each person a personal link that shows who they give a gift to. There are no accounts for participants. It's pure Go and server-rendered HTML with plain CSS, with no JavaScript and no frontend build step. Please keep it that way, and raise it first if you think something needs more.
+A small Secret Santa site. The organiser adds people and couples, draws names, and sends each person a personal link that shows who they give a gift to. There are no accounts for participants. It's pure Go and server-rendered HTML with plain CSS, and no frontend build step. Please keep it that way, and raise it first if you think something needs more.
 
 ## Rules the code must keep
 
@@ -39,6 +39,7 @@ These are the point of the project. Tests cover them, and a change that breaks o
 - **Never log a path, token, name or pick.** Request logs use the route pattern.
 - **`/admin` trusts a header set by the reverse proxy.** That's only safe because the proxy logs the user in on `/admin` and strips the header from every other request (see the README). Every route declares its access level in the table in `internal/web/server.go`, and tests check every entry. Don't register routes any other way.
 - **Cross-site form posts are refused** (`http.CrossOriginProtection`).
+- **JavaScript is only a convenience, never required.** Every page works without it. Scripts are files in `internal/web/static/`, loaded only by admin pages, never inline (the CSP allows only `script-src 'self'`). Participant pages have no script. Today there's one: `autosave.js`, which saves a partner as soon as it's picked.
 
 ## Working here
 
