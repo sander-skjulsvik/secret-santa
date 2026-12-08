@@ -1,0 +1,26 @@
+{{define "content"}}
+<h1>Draws</h1>
+{{if .Error}}<p class="error" role="alert">{{.Error}}</p>{{end}}
+{{if .Draws}}
+<ul class="list">
+  {{range .Draws}}
+  <li>
+    <a href="/admin/draws/{{.ID}}">{{.Title}}</a>
+    <span class="muted small">{{if .Drawn}}drawn {{date .DrawnAt}}{{else}}not drawn yet{{end}}</span>
+  </li>
+  {{end}}
+</ul>
+{{else}}
+<p class="muted">No draws yet.</p>
+{{end}}
+
+<section class="card">
+  <h2>New draw</h2>
+  <form method="post" action="/admin/draws" class="stack">
+    <label>Title <input name="title" required maxlength="100" value="{{.Form.Title}}" placeholder="Christmas"></label>
+    <label>Description <span class="muted">(optional, shown to everyone)</span>
+      <textarea name="description" maxlength="1000" rows="3" placeholder="Budget and when gifts are given">{{.Form.Description}}</textarea></label>
+    <button type="submit" class="primary">Create draw</button>
+  </form>
+</section>
+{{end}}

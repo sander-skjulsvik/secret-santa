@@ -1,0 +1,23 @@
+# Runtime data: never commit. Databases hold names and picks.
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+/data/
+/tmp/
+
+# Secrets and local configuration
+.env
+.env.*
+*.tfvars
+*.pem
+*.key
+
+# Build output and editor files
+/bin/
+/secret-santa
+/devserver
+.vscode/
+.idea/
+.claude/

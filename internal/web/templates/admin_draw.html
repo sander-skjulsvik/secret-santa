@@ -1,0 +1,113 @@
+{{define "content"}}
+<p><a href="/admin">← All draws</a></p>
+<h1>{{.Draw.Title}}</h1>
+{{if .Error}}<p class="error" role="alert">{{.Error}}</p>{{end}}
+
+<section class="card">
+  <h2>Status</h2>
+  {{if .Draw.Drawn}}
+  <p>Drawn {{date .Draw.DrawnAt}}. {{.Seen}} of {{len .Participants}} have looked at their pick.</p>
+  <p class="muted">This page never shows who drew whom.</p>
+  {{else}}
+  <p>Not drawn yet. {{len .Participants}} {{if eq (len .Participants) 1}}person{{else}}people{{end}} in the group.</p>
+  {{end}}
+  {{if .WithoutLink}}<p>{{.WithoutLink}} without a link yet.</p>{{end}}
+  <div class="actions">
+    {{if .WithoutLink}}
+    <form method="post" action="/admin/draws/{{.Draw.ID}}/links">
+      <button type="submit">Make links for {{.WithoutLink}}</button>
+    </form>
+    {{end}}
+    {{if .CanDraw}}
+    <form method="post" action="/admin/draws/{{.Draw.ID}}/draw">
+      <button type="submit" class="primary">Draw names</button>
+    </form>
+    {{else if not .Draw.Drawn}}
+    <p class="muted">Add at least {{.MinPeople}} people to draw.</p>
+    {{end}}
+  </div>
+</section>
+
+<section class="card">
+  <h2>People</h2>
+  {{if .Participants}}
+  <table>
+    <thead><tr><th>Name</th><th>Partner</th><th>Link</th>{{if .Draw.Drawn}}<th>Looked</th>{{end}}<th></th></tr></thead>
+    <tbody>
+    {{$draw := .Draw}}
+    {{range .Participants}}
+    <tr>
+      <td>{{.Name}}</td>
+      <td>
+        {{if $draw.Drawn}}{{or .PartnerName "–"}}{{else}}
+        <form method="post" action="/admin/draws/{{$draw.ID}}/participants/{{.ID}}/partner" class="inline">
+          <select name="partner" aria-label="Partner of {{.Name}}">
+            <option value="0">None</option>
+            {{$p := .}}
+            {{range .PartnerChoices}}<option value="{{.ID}}"{{if eq .ID $p.PartnerID}} selected{{end}}>{{.Name}}</option>{{end}}
+          </select>
+          <button type="submit">Save</button>
+        </form>
+        {{end}}
+      </td>
+      <td>
+        {{if .HasLink}}
+        <details>
+          <summary>Made</summary>
+          <form method="post" action="/admin/draws/{{$draw.ID}}/participants/{{.ID}}/link" class="stack">
+            <label class="check"><input type="checkbox" name="confirm" value="yes" required> The old link stops working</label>
+            <button type="submit">New link</button>
+          </form>
+        </details>
+        {{else}}<span class="muted">None</span>{{end}}
+      </td>
+      {{if $draw.Drawn}}<td>{{if .Seen}}Yes{{else}}<span class="muted">Not yet</span>{{end}}</td>{{end}}
+      <td>
+        {{if not $draw.Drawn}}
+        <form method="post" action="/admin/draws/{{$draw.ID}}/participants/{{.ID}}/delete" class="inline">
+          <button type="submit" class="link">Remove</button>
+        </form>
+        {{end}}
+      </td>
+    </tr>
+    {{end}}
+    </tbody>
+  </table>
+  {{else}}
+  <p class="muted">Nobody yet.</p>
+  {{end}}
+  {{if not .Draw.Drawn}}
+  <form method="post" action="/admin/draws/{{.Draw.ID}}/participants" class="row">
+    <input name="name" required maxlength="60" placeholder="Name" aria-label="Name" value="{{.NewName}}">
+    <button type="submit">Add</button>
+  </form>
+  <p class="muted small">Partners never draw each other.</p>
+  {{end}}
+</section>
+
+<section class="card">
+  <h2>Details</h2>
+  <form method="post" action="/admin/draws/{{.Draw.ID}}/details" class="stack">
+    <label>Title <input name="title" required maxlength="100" value="{{.Draw.Title}}"></label>
+    <label>Description <span class="muted">(optional, shown to everyone)</span>
+      <textarea name="description" maxlength="1000" rows="3">{{.Draw.Description}}</textarea></label>
+    <button type="submit">Save</button>
+  </form>
+</section>
+
+<section class="card danger">
+  <h2>Danger zone</h2>
+  {{if .Draw.Drawn}}
+  <form method="post" action="/admin/draws/{{.Draw.ID}}/undo" class="stack">
+    <p>Undoing the draw throws every pick away, so you can change the group and draw again. Links keep working, but everyone has to look again{{if .Seen}}, including the {{.Seen}} who already have{{end}}.</p>
+    <label class="check"><input type="checkbox" name="confirm" value="yes" required> I understand</label>
+    <button type="submit">Undo draw</button>
+  </form>
+  {{end}}
+  <form method="post" action="/admin/draws/{{.Draw.ID}}/delete" class="stack">
+    <p>Deleting removes the draw, everyone in it and their links.</p>
+    <label class="check"><input type="checkbox" name="confirm" value="yes" required> Delete for good</label>
+    <button type="submit">Delete draw</button>
+  </form>
+</section>
+{{end}}

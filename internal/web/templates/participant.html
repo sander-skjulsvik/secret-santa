@@ -1,0 +1,16 @@
+{{define "content"}}
+<section class="card">
+  <p class="muted">{{.Title}}</p>
+  <h1>Hi {{.Name}}!</h1>
+  {{if .Description}}<p class="description">{{.Description}}</p>{{end}}
+  {{if .Drawn}}
+  <p>The names have been drawn. Make sure nobody is looking over your shoulder.</p>
+  <form method="post" action="/p/{{.Token}}/reveal">
+    <button type="submit" class="primary">Show who I'm giving a gift to</button>
+  </form>
+  {{else}}
+  <p>The names haven't been drawn yet. Keep this link and come back once the organiser says the draw is done.</p>
+  {{end}}
+</section>
+<p class="muted small">This link is only for you. Don't share it: anyone who opens it can see your pick.</p>
+{{end}}

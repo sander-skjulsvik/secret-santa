@@ -1,0 +1,17 @@
+{{define "content"}}
+<p><a href="/admin/draws/{{.Draw.ID}}">← Back to {{.Draw.Title}}</a></p>
+<h1>{{if .Replaced}}New link{{else}}Links{{end}}</h1>
+<p class="error" role="alert">Copy {{if eq (len .Links) 1}}this link{{else}}these links{{end}} now. They're only shown once: the site keeps a fingerprint of each link, not the link itself.</p>
+{{if .Links}}
+<section class="card">
+  {{range .Links}}
+  <label class="stack">{{.Name}}
+    <input readonly value="{{.URL}}" aria-label="Link for {{.Name}}">
+  </label>
+  {{end}}
+</section>
+<p class="muted">Send each person only their own link. If one gets lost, make a new one from the draw page.</p>
+{{else}}
+<p class="muted">Everyone already has a link.</p>
+{{end}}
+{{end}}
