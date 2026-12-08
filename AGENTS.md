@@ -43,11 +43,12 @@ These are the point of the project. Tests cover them, and a change that breaks o
 ## Working here
 
 ```bash
-go test ./...              # all tests
-go vet ./...
-gofmt -l .                 # should print nothing
-go run ./cmd/devserver     # local app with made-up people; prints the admin URL and links
+make                       # list the targets
+make dev                   # local app with made-up people; prints the admin URL and links
+make test                  # all tests
+make check                 # everything CI's test job runs: formatting, vet, race tests, govulncheck
 ```
 
 - Use the standard library first, and raise any new dependency before adding it.
 - Work on a branch and open a PR. The owner merges.
+- Releases are made by the owner with `make release`. Don't create tags or releases.

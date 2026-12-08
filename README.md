@@ -13,7 +13,7 @@ Pure Go, server-rendered HTML, plain CSS, no JavaScript. Data is kept in one SQL
 ## Try it
 
 ```bash
-go run ./cmd/devserver
+make dev        # or: go run ./cmd/devserver
 ```
 
 This prints the admin URL and a link for each of six made-up people. Data is thrown away on exit.
@@ -49,6 +49,8 @@ The app also accepts only a single value of the header, refuses cross-site form 
 ## Releases
 
 Publishing a GitHub release builds and pushes `ghcr.io/sander-skjulsvik/secret-santa:<tag>`, and `:latest` unless it's a pre-release.
+
+`make release` creates the next `vX.Y.Z`; `make test-release` makes a pre-release image without moving `:latest`. See [.github/workflows/README.md](.github/workflows/README.md).
 
 ## Licence
 
